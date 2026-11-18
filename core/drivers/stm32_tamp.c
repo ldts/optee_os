@@ -19,6 +19,7 @@
 #include <mm/core_memprot.h>
 #include <stdbool.h>
 #include <stm32_util.h>
+#include <util.h>
 
 /* STM32 Registers */
 #define _TAMP_CR1			0x00U
@@ -1270,29 +1271,11 @@ static TEE_Result stm32_tamp_set_ext_config(struct stm32_tamp_compat *tcompat,
 	return TEE_SUCCESS;
 }
 
-/*
- * Count number of 1 in bitmask
- * Cannot use __builtin_popcount(): libgcc.a for ARMV7 use hardfloat ABI,
- * but OP-TEE core is compiled with softfloat ABI.
- */
-static int popcount(uint32_t bitmask)
-{
-	int nb = 0;
-
-	while (bitmask) {
-		if (bitmask & 1)
-			nb++;
-		bitmask >>= 1;
-	}
-
-	return nb;
-}
-
 static void stm32_tamp_set_atper(uint32_t pins_out_bits, uint32_t *atcr1)
 {
 	uint32_t conf = 0;
 
-	switch (popcount(pins_out_bits)) {
+	switch (popcount32(pins_out_bits)) {
 	case 0:
 	case 1:
 		conf = 0;

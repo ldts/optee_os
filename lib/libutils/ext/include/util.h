@@ -315,6 +315,28 @@ static inline uint64_t set_field_u64(uint64_t reg, uint64_t mask, uint64_t val)
 	return (reg & ~mask) | (mask & (val * (mask & ~(mask - 1))));
 }
 
+/*
+ * popcount32() - Count the number of bits set in a 32-bit value
+ *
+ * Based on FreeBSD sys/sys/bitcount.h (BSD-3-Clause), Copyright (c) The
+ * Regents of the University of California.
+ *
+ * __builtin_popcount() is avoided as the compiler may fall back to a libgcc
+ * call that core does not link against, for instance when core is built with
+ * -mgeneral-regs-only (AArch64) or with an ABI different from libgcc's
+ * (Armv7 hard-float libgcc vs soft-float core).
+ */
+static inline uint32_t popcount32(uint32_t x)
+{
+	x = (x & 0x55555555) + ((x & 0xaaaaaaaa) >> 1);
+	x = (x & 0x33333333) + ((x & 0xcccccccc) >> 2);
+	x = (x + (x >> 4)) & 0x0f0f0f0f;
+	x = x + (x >> 8);
+	x = (x + (x >> 16)) & 0x000000ff;
+
+	return x;
+}
+
 /* Helper function for qsort with standard types */
 void qsort_int(int *aa, size_t n);
 void qsort_uint(unsigned int *aa, size_t n);
