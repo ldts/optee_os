@@ -132,8 +132,8 @@ static TEE_Result lock_mrc_region(void)
 
 TEE_Result qcom_secboot_provision_mrc_fuses(void)
 {
-	const uint32_t activation_list = CFG_QCOM_MRC_ACTIVATION_LIST;
-	const uint32_t revocation_list = CFG_QCOM_MRC_REVOCATION_LIST;
+	const uint32_t activation_list = CFG_QCOM_MRC_ACTIVATION_BITMASK;
+	const uint32_t revocation_list = CFG_QCOM_MRC_REVOCATION_BITMASK;
 	TEE_Result res = TEE_ERROR_GENERIC;
 	TEE_Result cleanup_res = TEE_SUCCESS;
 	uint32_t row[2] = { };
